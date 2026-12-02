@@ -1,9 +1,9 @@
 github.com/aymanbagabas/go-osc52/v2 v2.0.1 h1:HwpRHbFMcZLEVr42D4p7XBqjyuxQH5SMiErDT4WkJ2k=
 github.com/aymanbagabas/go-osc52/v2 v2.0.1/go.mod h1:uYgXzlJ7ZpABp8OJ+exZzJJhRNQ2ASbcXHWsFqH8hp8=
-github.com/bengarrett/bbs v1.0.10 h1:OIBobnrpFESh8fGbUOqXJwKp1YTi5baHtY9xVaIqn6Q=
-github.com/bengarrett/bbs v1.0.10/go.mod h1:+mUF68/wMzolMhC/yKHKGw0hbP8BF9U9pqFM2yf9QYQ=
-github.com/bengarrett/sauce v1.2.11 h1:oWew3/o+yvhdYWiIrgnHeP5Z2Du99F6qOL0TFkN+LF4=
-github.com/bengarrett/sauce v1.2.11/go.mod h1:E0sPPyDXEZa8PJJGJOuV9ogNaG4wzCtxgaavLYOteJw=
+github.com/bengarrett/bbs v1.1.1 h1:dijtAzZ504CaC7wDwWOO2AZfRNv9XhAYo4ST/kjWpYI=
+github.com/bengarrett/bbs v1.1.1/go.mod h1:XZF5UMcTJkmNcHp5zMMZvrCAvRItxgvstgHa8I9Y15Q=
+github.com/bengarrett/sauce v1.2.12 h1:VqyK3flauqs+PmvC0gWTiVeRGfX2HJeUjP99tHZKnfA=
+github.com/bengarrett/sauce v1.2.12/go.mod h1:V3ShEETvUUP0GILo4LwGOD7w3uf1p2IJw8Bc1qv24xs=
 github.com/charmbracelet/colorprofile v0.4.3 h1:QPa1IWkYI+AOB+fE+mg/5/4HRMZcaXex9t5KX76i20Q=
 github.com/charmbracelet/colorprofile v0.4.3/go.mod h1:/zT4BhpD5aGFpqQQqw7a+VtHCzu+zrQtt1zhMt9mR4Q=
 github.com/charmbracelet/lipgloss v1.1.0 h1:vYXsiLHVkK7fp74RkV7b2kq9+zDLoEU4MZoFqR/noCY=
@@ -78,8 +78,8 @@ github.com/zRedShift/mimemagic v1.2.0 h1:tfX2W91dg2wG8YyZAPmameP6q1YuuIw3TveWbc7
 github.com/zRedShift/mimemagic v1.2.0/go.mod h1:duzwAfYjsWttqB0a7CuXPvriYZ96ytLW0zMfMxDhXCY=
 go.uber.org/goleak v1.3.0 h1:2K3zAYmnTNqV73imy9J1T3WC+gmCePx2hEGkimedGto=
 go.uber.org/goleak v1.3.0/go.mod h1:CoHD4mav9JJNrW/WLlf7HGZPjdw8EucARQHekz1X6bE=
-go.uber.org/nilaway v0.0.0-20261111144746-8cd166ef2737 h1:INV5U2kBPgIA+pQAXUhOZ1uStfP93ymNjZgEwbwypuE=
-go.uber.org/nilaway v0.0.0-20261111144746-8cd166ef2737/go.mod h1:h/Z4MnNYOaqAjgJglu/yah/YzvCdcJDvDth5TWUqIJc=
+go.uber.org/nilaway v0.0.0-20261122004114-da863e3299c0 h1:l5DWtDnkKfDhIh88pCQGHouvH1tq3VFMRiFXFtmufv8=
+go.uber.org/nilaway v0.0.0-20261122004114-da863e3299c0/go.mod h1:h/Z4MnNYOaqAjgJglu/yah/YzvCdcJDvDth5TWUqIJc=
 go.yaml.in/yaml/v3 v3.0.4/go.mod h1:DhzuOOF2ATzADvBadXxruRBLzYTpT36CKvDb3+aBEFg=
 go.yaml.in/yaml/v3 v3.0.5 h1:N6y/pJk8buWs9NY5ERU2HSMfm+IuD/OtfdAnq6kESPw=
 go.yaml.in/yaml/v3 v3.0.5/go.mod h1:HVTZu1O7/Vkt2N+BFy8Zza+lnLsABggaTM2ZpNIGuKg=
