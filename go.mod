@@ -1,10 +1,10 @@
 module github.com/bengarrett/retrotxtgo
 
-go 1.27.3
+go 1.27.4
 
 require (
-	github.com/bengarrett/bbs v1.0.10
-	github.com/bengarrett/sauce v1.2.11
+	github.com/bengarrett/bbs v1.1.1
+	github.com/bengarrett/sauce v1.2.12
 	github.com/charmbracelet/lipgloss v1.1.0
 	github.com/gookit/color v1.6.3
 	github.com/karrick/godirwalk v1.17.0
@@ -39,7 +39,7 @@ require (
 	github.com/rivo/uniseg v0.4.7 // indirect
 	github.com/spf13/pflag v1.1.0 // indirect
 	github.com/xo/terminfo v1.3.1 // indirect
-	go.uber.org/nilaway v0.0.0-20261111144746-8cd166ef2737 // indirect
+	go.uber.org/nilaway v0.0.0-20261122004114-da863e3299c0 // indirect
 	golang.org/x/exp/typeparams v0.0.0-20260908205506-85c1c2202aba // indirect
 	golang.org/x/mod v0.42.0 // indirect
 	golang.org/x/net v0.62.0 // indirect
