@@ -1,13 +1,13 @@
 class Retrotxt < Formula
   desc "Convert and display legacy text files and ANSI art on modern terminals"
   homepage "https://github.com/bengarrett/retrotxtgo"
-  url "https://github.com/bengarrett/retrotxtgo/archive/refs/tags/v1.2.5.tar.gz"
-  sha256 "f0189058c0cb192577e572a7893888061ede25e843af84fd50406df86dce7edb"
-  version "1.2.5"
+  url "https://github.com/bengarrett/retrotxtgo/archive/refs/tags/v1.2.6.tar.gz"
+  sha256 "535919d163cb30b8eaa558335e02d2983eda6c668b9943201a8653117d0ef0e0"
+  version "1.2.6"
   license "LGPL-3.0-only"
 
-  @commit = "d3f2f28a80412fa7a51b83ad64da1d4c83097ece"
-  @build_date = "2026-11-12T08:33:31+11:00"
+  @commit = "9cea8b5aed765391fdef01e6560d4f98770b2f68"
+  @build_date = "2026-12-11T18:48:32+11:00"
 
   livecheck do
     url :stable
