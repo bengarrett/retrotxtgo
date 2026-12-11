@@ -40,22 +40,7 @@ func base() *cobra.Command {
 	l := `Retrotxt converts legacy text files and ANSI art to modern UTF-8 encoding,
 making them display correctly on modern terminals.
 
-Quick Start:
-  Display a legacy text file:    ` + color.Info.Sprint(`retrotxt view file.txt`) + `
-   or use the shortcut:          ` + color.Info.Sprint(`retrotxt file.txt`) + `
-  Analyze file encoding:         ` + color.Info.Sprint(`retrotxt info file.txt`) + `
-  List available code pages:     ` + color.Info.Sprint(`retrotxt list`) + `
-  Browse sample files:           ` + color.Info.Sprint(`retrotxt example`) + `
-  Convert hex to decimal:        ` + color.Info.Sprint(`retrotxt hex FF`) + `
-  Convert decimal to hex:        ` + color.Info.Sprint(`retrotxt dec 255`) + `
-
-Features:
-  • Convert between legacy encodings and UTF-8
-  • Display ANSI art with original colors and formatting
-  • Analyze file encoding and metadata
-  • View character tables for different code pages
-  • Hexadecimal and decimal conversion utilities
-  • Built-in sample files for demonstration and testing`
+Tip: pass a filename directly as a shortcut for view, e.g. ` + color.Info.Sprint(`retrotxt file.txt`)
 	expl := strings.Builder{}
 	example.Cmd.String(&expl)
 	return &cobra.Command{

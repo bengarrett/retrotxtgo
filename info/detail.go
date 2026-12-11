@@ -478,7 +478,7 @@ type section struct {
 
 // treeSections to display.
 func treeSections(bi items, cs items, fm items, ci items, sm items) []section {
-	return []section{
+	sections := []section{
 		{
 			"Basic Information",
 			bi, len(bi) > 0, false,
@@ -497,9 +497,16 @@ func treeSections(bi items, cs items, fm items, ci items, sm items) []section {
 		},
 		{
 			"SAUCE Metadata",
-			sm, len(sm) > 0, true,
+			sm, len(sm) > 0, false,
 		},
 	}
+	for i := len(sections) - 1; i >= 0; i-- {
+		if sections[i].display {
+			sections[i].isLast = true
+			break
+		}
+	}
+	return sections
 }
 
 // marshalAsTree returns the marshaled detail data using a tree-like structure.
@@ -536,7 +543,9 @@ func (d *Detail) marshalAsTree(w io.Writer, useColors bool) { //nolint:cyclop,fu
 			ck = append(ck, x)
 		case "title", "author", "group", "date", "original size", "file type", "data type",
 			desc, "character width", "number of lines", interp:
-			sd = append(sd, x)
+			if d.Sauce.ID != "" {
+				sd = append(sd, x)
+			}
 		case cmmt:
 			comments = append(comments, x)
 		case noBreakSpace:

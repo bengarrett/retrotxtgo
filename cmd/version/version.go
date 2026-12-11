@@ -85,7 +85,6 @@ func Self() (string, error) {
 
 // Terminal attempts to determine the host shell environment.
 func Terminal() string {
-	const format = "%s (%dx%d)"
 	const win = "windows"
 	unknown := func() string {
 		if runtime.GOOS == win {
@@ -102,28 +101,24 @@ func Terminal() string {
 	w, h, sizeErr := term.GetSize(fd)
 	// code source: https://gist.github.com/mattn/00cf5b7e38f4cceaf7077f527479870c
 	if os.Getenv("WT_SESSION") != "" {
-		const s = "Windows Terminal"
-		if sizeErr != nil {
-			return s
-		}
-		return fmt.Sprintf(format, s, w, h)
+		return formatTermSize("Windows Terminal", w, h, sizeErr)
 	}
 	if isatty.IsCygwinTerminal(os.Stdout.Fd()) {
-		const s = "Cygwin"
-		if sizeErr != nil {
-			return s
-		}
-		return fmt.Sprintf(format, s, w, h)
+		return formatTermSize("Cygwin", w, h, sizeErr)
 	}
-	_, err = os.Stdout.Write([]byte("\x1b[c"))
-	if err != nil {
-		return unknown()
+	if tp := os.Getenv("TERM_PROGRAM"); tp != "" {
+		return formatTermSize(tp, w, h, sizeErr)
 	}
 	const timeout = 50 * time.Millisecond
-	_ = os.Stdin.SetReadDeadline(time.Now().Add(timeout))
+	if err := os.Stdin.SetReadDeadline(time.Now().Add(timeout)); err != nil {
+		return unknown()
+	}
 	defer func() {
 		_ = os.Stdin.SetReadDeadline(time.Time{})
 	}()
+	if _, err = os.Stdout.Write([]byte("\x1b[c")); err != nil {
+		return unknown()
+	}
 
 	var b [100]byte
 	n, err := os.Stdin.Read(b[:])
@@ -131,13 +126,16 @@ func Terminal() string {
 		return unknown()
 	}
 	if n > 0 {
-		const s = "VT100 compatible"
-		if sizeErr != nil {
-			return s
-		}
-		return fmt.Sprintf(format, s, w, h)
+		return formatTermSize("VT100 compatible", w, h, sizeErr)
 	}
 	return unknown()
+}
+
+func formatTermSize(name string, w, h int, sizeErr error) string {
+	if sizeErr != nil {
+		return name
+	}
+	return fmt.Sprintf("%s (%dx%d)", name, w, h)
 }
 
 func restoreTerm(oldState *term.State) {

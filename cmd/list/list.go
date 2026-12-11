@@ -34,9 +34,11 @@ var (
 )
 
 func nameStyle() lipgloss.Style {
+	const nameWidth = 15
 	return lipgloss.NewStyle().
 		Foreground(lipgloss.Color("39")).
-		Bold(true)
+		Bold(true).
+		Width(nameWidth)
 }
 
 func descStyle() lipgloss.Style {
@@ -56,10 +58,9 @@ func commandStyle() lipgloss.Style {
 }
 
 func ansiExample(wr io.Writer, keys []string) io.Writer {
-	const asm = "ansi.setmodes"
 	ansiExamples := []string{
-		"ansi\t", "ansi.aix", "ansi.blank", "ansi.cp",
-		"ansi.cpf", "ansi.hvp", "ansi.proof", "ansi.rgb", asm,
+		"ansi", "ansi.aix", "ansi.blank", "ansi.cp",
+		"ansi.cpf", "ansi.hvp", "ansi.proof", "ansi.rgb", "ansi.setmodes",
 	}
 	if wr == nil || !hasExamples(keys, ansiExamples) {
 		return wr
@@ -72,11 +73,7 @@ func ansiExample(wr io.Writer, keys []string) io.Writer {
 		if slices.Contains(ansiExamples, k) {
 			name := nameStyle().Render(k)
 			desc := descStyle().Render(m[k].Description)
-			if k == asm {
-				fmt.Fprintf(wr, "│  %s %s\n", name, desc)
-				continue
-			}
-			fmt.Fprintf(wr, "│  %s\t %s\n", name, desc)
+			fmt.Fprintf(wr, "│  %s %s\n", name, desc)
 		}
 	}
 	fmt.Fprintln(wr, tablebm)
@@ -85,8 +82,7 @@ func ansiExample(wr io.Writer, keys []string) io.Writer {
 
 func encodingExample(wr io.Writer, keys []string) io.Writer {
 	// Encoding Test Files
-	const cr437, lf437 = "437.cr", "437.lf"
-	encodingExamples := []string{"037", "1252", "437", cr437, lf437, "865"}
+	encodingExamples := []string{"037", "1252", "437", "437.cr", "437.lf", "865"}
 	if wr == nil || !hasExamples(keys, encodingExamples) {
 		return wr
 	}
@@ -98,12 +94,7 @@ func encodingExample(wr io.Writer, keys []string) io.Writer {
 		if slices.Contains(encodingExamples, k) {
 			name := nameStyle().Render(k)
 			desc := descStyle().Render(m[k].Description)
-			switch k {
-			case cr437, lf437:
-				fmt.Fprintf(wr, "│  %s\t %s\n", name, desc)
-			default:
-				fmt.Fprintf(wr, "│  %s\t\t %s\n", name, desc)
-			}
+			fmt.Fprintf(wr, "│  %s %s\n", name, desc)
 		}
 	}
 	fmt.Fprintln(wr, tablebm)
@@ -123,7 +114,7 @@ func plainExample(wr io.Writer, keys []string) io.Writer {
 		if slices.Contains(textExamples, k) {
 			name := nameStyle().Render(k)
 			desc := descStyle().Render(m[k].Description)
-			fmt.Fprintf(wr, "│  %s\t %s\n", name, desc)
+			fmt.Fprintf(wr, "│  %s %s\n", name, desc)
 		}
 	}
 	fmt.Fprintln(wr, tablebm)
@@ -131,7 +122,7 @@ func plainExample(wr io.Writer, keys []string) io.Writer {
 }
 
 func unicodeExample(wr io.Writer, keys []string) io.Writer {
-	unicodeExamples := []string{"utf8\t", "utf8.bom", "utf16", "utf16.be", "utf16.le", "utf32", "utf32.be", "utf32.le"}
+	unicodeExamples := []string{"utf8", "utf8.bom", "utf16", "utf16.be", "utf16.le", "utf32", "utf32.be", "utf32.le"}
 	if wr == nil || !hasExamples(keys, unicodeExamples) {
 		return wr
 	}
@@ -143,7 +134,7 @@ func unicodeExample(wr io.Writer, keys []string) io.Writer {
 		if slices.Contains(unicodeExamples, k) {
 			name := nameStyle().Render(k)
 			desc := descStyle().Render(m[k].Description)
-			fmt.Fprintf(wr, "│  %s\t %s\n", name, desc)
+			fmt.Fprintf(wr, "│  %s %s\n", name, desc)
 		}
 	}
 	fmt.Fprintln(wr, tablebm)
@@ -164,7 +155,7 @@ func specialExample(wr io.Writer, keys []string) io.Writer {
 		if slices.Contains(specialExamples, k) {
 			name := nameStyle().Render(k)
 			desc := descStyle().Render(m[k].Description)
-			fmt.Fprintf(wr, "│  %s\t %s\n", name, desc)
+			fmt.Fprintf(wr, "│  %s %s\n", name, desc)
 		}
 	}
 	fmt.Fprintln(wr, tablebm)
