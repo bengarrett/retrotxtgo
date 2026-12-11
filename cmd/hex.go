@@ -21,7 +21,6 @@ a command flag.
 `
 	return &cobra.Command{
 		Use:     "dec",
-		Aliases: []string{"d"},
 		Short:   s,
 		Long:    l,
 		GroupID: IDcodepage,
@@ -34,7 +33,7 @@ a command flag.
 			if flag.Hex.Raw {
 				return hexa.Parser(cmd.OutOrStdout(), base, args...)
 			}
-			return hexa.Writer(cmd.ErrOrStderr(), base, args...)
+			return hexa.Writer(cmd.OutOrStdout(), base, args...)
 		},
 	}
 }
@@ -78,7 +77,7 @@ value is printed as "invalid".
 			if flag.Hex.Raw {
 				return hexa.Parser(cmd.OutOrStdout(), base, args...)
 			}
-			return hexa.Writer(cmd.ErrOrStderr(), base, args...)
+			return hexa.Writer(cmd.OutOrStdout(), base, args...)
 		},
 	}
 }

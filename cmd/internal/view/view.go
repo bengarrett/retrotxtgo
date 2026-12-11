@@ -22,7 +22,7 @@ var (
 
 // Run parses the arguments supplied with the view command.
 func Run(w io.Writer, cmd *cobra.Command, args ...string) error {
-	const name = "cmd info run"
+	const name = "cmd view run"
 	if w == nil {
 		w = io.Discard
 	}
@@ -43,7 +43,7 @@ func Run(w io.Writer, cmd *cobra.Command, args ...string) error {
 		if i == 0 && arg == "" {
 			return nil
 		}
-		if i > 0 && i < len(arg) {
+		if i > 0 {
 			const halfPage = 40
 			fmt.Fprintln(w)
 			term.HR(w, halfPage)

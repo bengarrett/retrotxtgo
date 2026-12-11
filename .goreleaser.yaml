@@ -62,8 +62,6 @@ changelog:
     exclude:
       - '^docs:'
       - '^test:'
-upx:
-  - enabled: false
 release:
   footer: >-
     ---

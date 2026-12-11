@@ -18,7 +18,7 @@ import (
 var (
 	ErrNotExist  = errors.New("no such file or directory")
 	ErrNotSamp   = errors.New("no such example or sample file")
-	ErrInfo      = errors.New("could not any obtain information")
+	ErrInfo      = errors.New("could not obtain any information")
 	ErrUsage     = errors.New("command usage could not display")
 	ErrPipeRead  = errors.New("could not read text stream from piped stdin (standard input)")
 	ErrPipeParse = errors.New("could not parse the text stream from piped stdin (standard input)")
@@ -44,6 +44,7 @@ func Run(w io.Writer, cmd *cobra.Command, args ...string) error {
 	if err := flag.Help(cmd, args...); err != nil {
 		return fmt.Errorf("%s: %w", name, err)
 	}
+	args = flag.GlobArgs(args)
 	for _, arg := range args {
 		_, err := os.Stat(arg)
 		if os.IsNotExist(err) {

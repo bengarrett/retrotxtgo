@@ -51,7 +51,7 @@ Quick Start:
 
 Features:
   • Convert between legacy encodings and UTF-8
- \ • Display ANSI art with original colors and formatting
+  • Display ANSI art with original colors and formatting
   • Analyze file encoding and metadata
   • View character tables for different code pages
   • Hexadecimal and decimal conversion utilities
@@ -128,9 +128,15 @@ func viewCmdShortcut() {
 	if len(name) > 0 && name[0] == '-' {
 		return
 	}
-	switch strings.ToLower(name) {
-	case "dec", "hex", "lang", "list", "table", "tables", "dump", "info", "view", "example":
-		return
+	for _, c := range Cmd.Commands() {
+		if strings.EqualFold(name, c.Name()) {
+			return
+		}
+		for _, alias := range c.Aliases {
+			if strings.EqualFold(name, alias) {
+				return
+			}
+		}
 	}
 	// accept an exact file match
 	if st, err := os.Stat(name); err == nil && !st.IsDir() { //nolint:gosec

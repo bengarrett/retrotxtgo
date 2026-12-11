@@ -12,7 +12,8 @@ on:
       force_update:
         description: 'Force update even if formula is already up-to-date'
         required: false
-        default: 'false'
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
@@ -33,7 +34,7 @@ jobs:
         uses: goreleaser/goreleaser-action@v7
         with:
           distribution: goreleaser
-          version: latest
+          version: '~> v2'
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -51,30 +52,37 @@ jobs:
           fetch-depth: 0
           ref: main
       - name: Update Homebrew formula
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+          FORCE_UPDATE: ${{ github.event.inputs.force_update }}
+          REF_NAME: ${{ github.ref_name }}
+          GITHUB_SHA: ${{ github.sha }}
         run: |
+          set -euo pipefail
+
           # For manual triggers, use the specified version or latest tag
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            if [ -n "${{ github.event.inputs.version }}" ]; then
-              VERSION="${{ github.event.inputs.version }}"
+          if [ "${EVENT_NAME}" = "workflow_dispatch" ]; then
+            if [ -n "${INPUT_VERSION}" ]; then
+              VERSION="${INPUT_VERSION#v}"
             else
-              # If no version specified in manual trigger, use the latest version tag
-              LATEST_TAG=$(git tag -l "v*" | sort -V | tail -1 2>/dev/null)
-              LATEST_TAG=${LATEST_TAG:-v0.0.0}
-              VERSION=${LATEST_TAG#v}
+              LATEST_TAG=$(git tag -l "v*" | sort -V | tail -1)
+              if [ -z "${LATEST_TAG}" ]; then
+                echo "No version tags found" >&2
+                exit 1
+              fi
+              VERSION="${LATEST_TAG#v}"
             fi
-            COMMIT=$(git rev-parse HEAD)
-            BUILD_DATE=$(git log -1 --format=%aI "${COMMIT}")
-            TAR_URL="https://github.com/bengarrett/retrotxtgo/archive/refs/tags/v${VERSION}.tar.gz"
-            SHA=$(curl -L "${TAR_URL}" | sha256sum | awk '{print $1}')
+            COMMIT=$(git rev-list -n 1 "v${VERSION}")
           else
             # For automatic tag-based triggers
-            VERSION=${{ github.ref_name }}
-            VERSION=${VERSION#v}
-            COMMIT=${{ github.sha }}
-            BUILD_DATE=$(git log -1 --format=%aI "${COMMIT}")
-            TAR_URL="https://github.com/bengarrett/retrotxtgo/archive/refs/tags/v${VERSION}.tar.gz"
-            SHA=$(curl -L "${TAR_URL}" | sha256sum | awk '{print $1}')
+            VERSION="${REF_NAME#v}"
+            COMMIT="${GITHUB_SHA}"
           fi
+
+          BUILD_DATE=$(git log -1 --format=%aI "${COMMIT}")
+          TAR_URL="https://github.com/bengarrett/retrotxtgo/archive/refs/tags/v${VERSION}.tar.gz"
+          SHA=$(curl -fsSL "${TAR_URL}" | sha256sum | awk '{print $1}')
 
           # Update the formula using sed
           sed -i "s|^  url \".*\"$|  url \"${TAR_URL}\"|" Formula/retrotxt.rb
@@ -86,12 +94,14 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add Formula/retrotxt.rb
-          # Check if formula is already up-to-date, unless force_update is true
-          if [ "${{ github.event.inputs.force_update }}" = "true" ]; then
+
+          if [ "${FORCE_UPDATE}" = "true" ]; then
             echo "Force update enabled - proceeding with commit"
+            git commit --allow-empty -m "ci: bump Homebrew formula to v${VERSION}"
           elif git diff --cached --quiet; then
             echo "Formula already up-to-date"
             exit 0
+          else
+            git commit -m "ci: bump Homebrew formula to v${VERSION}"
           fi
-          git commit -m "ci: bump Homebrew formula to v${VERSION}"
           git push origin main

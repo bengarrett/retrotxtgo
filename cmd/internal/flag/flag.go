@@ -83,6 +83,10 @@ func Args(cmd *cobra.Command, args ...string) (
 	}
 	if pipeOW {
 		converter.Input.Encoding = unicode.UTF16(unicode.LittleEndian, unicode.UseBOM)
+		if len(args) > 0 {
+			warn := fmt.Errorf("%w for piped text", ErrNames)
+			fmt.Fprintln(os.Stderr, logs.Sprint(warn))
+		}
 		args = reset
 	} else {
 		err := Help(cmd, args...)
@@ -90,13 +94,7 @@ func Args(cmd *cobra.Command, args ...string) (
 			logs.Fatal(err)
 		}
 	}
-	count := len(args)
-	if pipeOW && count > 0 {
-		err := fmt.Errorf("%w;%w for piped text", err, ErrNames)
-		fmt.Fprintln(os.Stderr, logs.Sprint(err))
-		args = reset
-	}
-	if count == 0 {
+	if len(args) == 0 {
 		args = reset
 	}
 	// expand OS wildcard/glob patterns in the file arguments

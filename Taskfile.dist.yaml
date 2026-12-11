@@ -11,7 +11,7 @@ tasks:
       - task --list-all
     silent: true
   release:
-    desc: 'GoReleaser'
+    desc: 'Build a local snapshot release with GoReleaser.'
     cmds:
       - cmd: goreleaser release --snapshot --clean
   doc:
@@ -20,96 +20,64 @@ tasks:
       - cmd: pkgsite -http localhost:8090
     silent: true
   lint:
-    silent: false
     desc: Runs the go formatter and lints the source code.
-    ignore_error: true
     cmds:
       - cmd: clear
         platforms: [linux, darwin, freebsd]
-      - cmd: gci write ./..
-        platforms: [linux]
       - cmd: go fix ./...
       - cmd: gofumpt -w .
       - cmd: golangci-lint run
-  linter:
-    silent: false
+  lintr:
     desc: Lints the source code.
-    ignore_error: true
     cmds:
       - cmd: clear
         platforms: [linux, darwin, freebsd]
       - cmd: golangci-lint run
-  nil:
-    desc: 'Run the static analysis techniques to catch Nil dereferences.'
-    cmds:
-      - go tool nilaway -test=false ./...
   build:
     desc: 'Build the binary of the program.'
     cmds:
       - cmd: echo "Building..."
-      - cmd: go build -o {{.BINNAME}} -v main.go
-        platforms: [linux, darwin, freebsd]
-      - cmd: go build -o {{.BINNAME}}.exe -v main.go
-        platforms: [windows]
+      - cmd: go build -o {{.BINNAME}}{{exeExt}} -v .
       - cmd: echo "Done!"
   buildr:
     desc: 'Build the binary of the program with race detection.'
     cmds:
-      - cmd: echo "Building with race conditions..."
-      - cmd: go build -o {{.BINNAME}} -race -v main.go
-        platforms: [linux, darwin, freebsd]
-      - cmd: go build -o {{.BINNAME}}.exe -race -v main.go
-        platforms: [windows]
-      - cmd: ./{{.BINNAME}} --version
-        platforms: [linux, darwin]
-      - cmd: ./{{.BINNAME}}.exe --version
-        platforms: [windows]
+      - cmd: echo "Building with race detector..."
+      - cmd: go build -o {{.BINNAME}}{{exeExt}} -race -v .
+      - cmd: ./{{.BINNAME}}{{exeExt}} --version
       - cmd: echo "Done!"
   test:
     desc: 'Run the test suite.'
     cmds:
       - go test -count=1 ./...
   testr:
-    desc: 'Run the verbose test suite with the slower race detection.'
+    desc: 'Run the test suite with the slower race detection.'
     cmds:
       - go test -count=1 -race ./...
-  test-coverage:
-    desc: 'Run test suite with coverage analysis and generate HTML report.'
+  testc:
+    desc: 'Run the test suite with coverage analysis and generate an HTML report.'
     cmds:
+      - defer: rm -f coverage.out
       - go test -count=1 -coverprofile=coverage.out ./...
-      - go tool cover -html=coverage.out -o coverage.html
-  test-coverage-detailed:
-    desc: 'Run detailed test coverage analysis with function-level breakdown.'
-    cmds:
-      - go test -count=1 -coverprofile=coverage.out -covermode=count ./...
       - go tool cover -func=coverage.out
       - go tool cover -html=coverage.out -o coverage.html
-  test-coverage-packages:
-    desc: 'Run test coverage analysis showing coverage by package.'
+  smoke:
+    desc: 'Run the CLI smoke tests.'
     cmds:
-      - go test -count=1 -cover ./...
-  coverage-clean:
-    desc: 'Clean up coverage analysis files.'
-    cmds:
-      - rm -f coverage.out coverage.html
-  benchmark:
+      - go test -count=1 -v -run 'TestCLI' .
+  bench:
     desc: 'Run performance benchmarks for the application.'
     cmds:
       - go test -bench=. -benchmem ./...
-  benchmark-detailed:
-    desc: 'Run detailed performance benchmarks with longer duration.'
-    cmds:
-      - go test -bench=. -benchmem -benchtime=5s ./...
   pkg-patch:
-    silent: false
-    desc: Update and apply patches to the web server dependencies.
+    desc: Update and apply patches to the module dependencies.
     cmds:
-      - cmd: go get -u=patch -x
+      - cmd: go get -u=patch -x ./...
+      - cmd: go mod tidy
       - cmd: go mod verify
   pkg-update:
-    silent: false
-    desc: Update the web server dependencies.
+    desc: Update the module dependencies.
     cmds:
-      - cmd: go get -u -x
-      - cmd: go get go.uber.org/nilaway/cmd/nilaway@latest
+      - cmd: go get -u -x ./...
+      - cmd: go mod tidy
       - cmd: go mod verify

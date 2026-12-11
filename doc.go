@@ -9,7 +9,7 @@ Unicode terminal.
 
 Text files and art created before the adoption of Unicode often
 fail to display on modern systems.
-Use RetroTxt to print legacy text on modern terminals.
+Use Retrotxt to print legacy text on modern terminals.
 Or save it to a Unicode file for use in other apps.
 Otherwise, when using most terminal apps, legacy text
 is often malformed and unreadable.
@@ -22,24 +22,24 @@ is often malformed and unreadable.
   - Transform legacy encoded texts and text art into UTF-8 documents for use on the web or with modern systems.
   - Lookup and print code page character tables for dozens of encodings.
   - Support for ISO, PC-DOS/Windows code pages plus IBM EBCDIC, Macintosh, and ShiftJIS.
-  - Use io redirection with piping support.
+  - Use I/O redirection with piping support.
 
-Usage:
+# Usage
 
 	retrotxt [command]
 
 The commands are:
 
 	dec         Conversion of decimal to hexadecimal numbers
+	dump        Dump the hex data of files to the terminal
+	example     List the included sample text files available for use with the info and view commands
 	hex         Conversion of hexadecimal to decimal numbers
+	info        Information on a text file
 	lang        List the natural languages of legacy code pages
 	list        List the legacy code pages that Retrotxt can convert to UTF-8
 	table       Display one or more code page tables showing all the characters in use
 	tables      Display the characters of every code page table in use
-	info        Information on a text file
 	view        Print a text file to the terminal using standard output
-	dump        Dump the hex data of files to the terminal
-	example     List the included sample text files available for use with the info and view commands
 
 # Examples
 
@@ -54,6 +54,7 @@ To display information about a file in JSON format:
 To display a text file to the terminal:
 
 	retrotxt view [filenames]
+	retrotxt [filenames]
 
 To display a text file to the terminal by supplying the source encoding:
 
@@ -71,7 +72,7 @@ To list the supported code pages and characters as tables:
 
 	retrotxt tables
 
-To list the a code page and characters as a table:
+To list a code page and its characters as a table:
 
 	retrotxt table [code page names or aliases]
 

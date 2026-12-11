@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 
+	"github.com/bengarrett/retrotxtgo/cmd/internal/flag"
 	"github.com/bengarrett/retrotxtgo/fsys"
 	"github.com/bengarrett/retrotxtgo/sample"
 	"github.com/bengarrett/retrotxtgo/term"
@@ -15,7 +16,7 @@ import (
 var ErrPipeRead = errors.New("could not read text stream from piped stdin (standard input)")
 
 // Run parses the arguments supplied with the dump command.
-func Run(w io.Writer, _ *cobra.Command, args ...string) error {
+func Run(w io.Writer, cmd *cobra.Command, args ...string) error {
 	const format = "run dump: %w"
 	if w == nil {
 		w = io.Discard
@@ -28,12 +29,16 @@ func Run(w io.Writer, _ *cobra.Command, args ...string) error {
 	if ok {
 		return Pipe(w)
 	}
+	if err := flag.Help(cmd, args...); err != nil {
+		return fmt.Errorf(format, err)
+	}
+	args = flag.GlobArgs(args)
 	// read from files or samples
 	for i, arg := range args {
 		if i == 0 && arg == "" {
 			return nil
 		}
-		if i > 0 && i < len(arg) {
+		if i > 0 {
 			const page = 76
 			term.HR(w, page)
 		}

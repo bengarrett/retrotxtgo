@@ -71,7 +71,7 @@ func Encode(p *string, cc *cobra.Command) {
 	cc.Flags().StringVarP(p, "input", "i", "",
 		fmt.Sprintf("character encoding used by the filename(s) (default \"CP437\")\n%s%s\n%s\n",
 			"see the list of encode values ",
-			term.Example(meta.Bin+" list codepages"),
+			term.Example(meta.Bin+" list"),
 			"this flag has no effect for the inbuilt samples"))
 }
 
