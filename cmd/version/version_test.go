@@ -10,8 +10,16 @@ import (
 	"github.com/nalgeon/be"
 )
 
-func TestTemplate(t *testing.T) {
-	t.Parallel()
+func TestTemplate(t *testing.T) { //nolint:paralleltest
+	origVersion := meta.App.Version
+	origColor := color.Enable
+	t.Cleanup(func() {
+		meta.App.Version = origVersion
+		color.Enable = origColor
+	})
+	meta.App.Version = meta.GoBuild
+	color.Enable = false
+
 	tests := []struct {
 		name string
 		want string
@@ -20,19 +28,15 @@ func TestTemplate(t *testing.T) {
 		{"© date", meta.Copyright},
 		{"path", "path:"},
 	}
-	color.Enable = false
-	t.Run("", func(t *testing.T) {
-		t.Parallel()
-		for _, tt := range tests {
-			s := strings.Builder{}
-			_ = version.Template(t.Context(), &s)
-			if !strings.Contains(s.String(), tt.want) {
-				t.Errorf("Template() does not contain %v", tt.want)
-				t.Error(s.String())
-				return
-			}
+	s := strings.Builder{}
+	if err := version.Template(t.Context(), &s); err != nil {
+		t.Fatalf("Template() error = %v", err)
+	}
+	for _, tt := range tests {
+		if !strings.Contains(s.String(), tt.want) {
+			t.Errorf("Template() does not contain %q\n%s", tt.want, s.String())
 		}
-	})
+	}
 }
 
 func TestTerminal(t *testing.T) {

@@ -23,7 +23,6 @@ var (
 
 const (
 	minWords       = 3
-	flagChoice     = "invalid option choice"
 	flagRequired   = "required flag(s)"
 	flagSyntax     = "bad flag"
 	invalidCommand = "invalid command"
@@ -96,8 +95,6 @@ func Invalid(err error, mark, name string, words ...string) string {
 		return SprintFlag(err, name, mark)
 	case flagRequired: // retrotxt config shell
 		return SprintCmd(ErrFlagNil, mark)
-	case flagChoice:
-		return "flagChoice placeholder"
 	case invalidFlag: // retroxt config shell -i
 		return SprintFlag(ErrNotNil, name, mark)
 	case invalidType: // retroxt --help=foo
@@ -116,8 +113,11 @@ func Invalid(err error, mark, name string, words ...string) string {
 
 func unknown(name string, words ...string) string {
 	const format = "%w: %s"
-	const req = 2
-	if len(words) < req {
+	const (
+		minCmdWords   = 3
+		minShortWords = 6
+	)
+	if len(words) < minCmdWords {
 		return ""
 	}
 	const (
@@ -137,6 +137,9 @@ func unknown(name string, words ...string) string {
 		}
 		return SprintFlag(ErrFlag, name, mark)
 	case unknownShort: // retrotxt -foo
+		if len(words) < minShortWords {
+			return ""
+		}
 		mark := words[5]
 		if mark == name {
 			name = rt

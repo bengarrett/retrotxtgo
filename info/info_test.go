@@ -82,8 +82,11 @@ func TestMarshal(t *testing.T) {
 			os.Remove(tmp)
 		})
 		for _, tt := range tests {
-			if err := info.Marshal(nil, tt.args.filename, true, tt.args.format); (err != nil) != tt.wantErr {
+			var sb strings.Builder
+			if err := info.Marshal(&sb, tt.args.filename, true, tt.args.format); (err != nil) != tt.wantErr {
 				t.Errorf("Marshal(%q) error = %v, wantErr %v", tt.name, err, tt.wantErr)
+			} else if !tt.wantErr && sb.Len() == 0 {
+				t.Errorf("Marshal(%q) wrote empty output", tt.name)
 			}
 		}
 	})
@@ -111,9 +114,13 @@ func TestStream(t *testing.T) {
 	t.Run("", func(t *testing.T) {
 		t.Parallel()
 		for _, tt := range tests {
-			err := info.Stream(nil, tt.args.format, tt.args.b...)
+			var sb strings.Builder
+			err := info.Stream(&sb, tt.args.format, tt.args.b...)
 			if (err != nil) != tt.wantErr {
 				t.Errorf("Stream() error = %v, wantErr %v", err, tt.wantErr)
+			}
+			if !tt.wantErr && sb.Len() == 0 {
+				t.Errorf("Stream(%q) wrote empty output", tt.name)
 			}
 		}
 	})

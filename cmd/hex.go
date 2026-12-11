@@ -3,7 +3,6 @@ package cmd
 
 import (
 	"github.com/bengarrett/retrotxtgo/cmd/hexa"
-	"github.com/bengarrett/retrotxtgo/cmd/internal/flag"
 	"github.com/spf13/cobra"
 )
 
@@ -30,7 +29,7 @@ a command flag.
 				return cmd.Help()
 			}
 			const base = 10
-			if flag.Hex.Raw {
+			if raw, _ := cmd.Flags().GetBool("raw"); raw {
 				return hexa.Parser(cmd.OutOrStdout(), base, args...)
 			}
 			return hexa.Writer(cmd.OutOrStdout(), base, args...)
@@ -74,7 +73,7 @@ value is printed as "invalid".
 				return cmd.Help()
 			}
 			const base = 16
-			if flag.Hex.Raw {
+			if raw, _ := cmd.Flags().GetBool("raw"); raw {
 				return hexa.Parser(cmd.OutOrStdout(), base, args...)
 			}
 			return hexa.Writer(cmd.OutOrStdout(), base, args...)
@@ -85,14 +84,14 @@ value is printed as "invalid".
 func DecInit() *cobra.Command {
 	const s = "raw output only returns the space separated results"
 	d := Dec()
-	d.Flags().BoolVarP(&flag.Hex.Raw, "raw", "r", false, s)
+	d.Flags().BoolP("raw", "r", false, s)
 	return d
 }
 
 func HexInit() *cobra.Command {
 	const s = "raw output only returns the space separated results"
 	h := Hex()
-	h.Flags().BoolVarP(&flag.Hex.Raw, "raw", "r", false, s)
+	h.Flags().BoolP("raw", "r", false, s)
 	return h
 }
 

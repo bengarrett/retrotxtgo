@@ -189,7 +189,7 @@ func TestANSI(t *testing.T) {
 	})
 }
 
-func TestEncoder(t *testing.T) { //nolint:funlen
+func TestEncoder(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
 		name    string
@@ -200,15 +200,12 @@ func TestEncoder(t *testing.T) { //nolint:funlen
 		{"CP437", charmap.CodePage437, false},
 		{"IBM Code Page 437", charmap.CodePage437, false},
 		{"CP-437", charmap.CodePage437, false},
-		// {"oem-us", charmap.CodePage437, false}, // US-ASCII
 		{"ibm-37", charmap.CodePage037, false},
 		{"858", charmap.CodePage858, false},
 		{"mac", charmap.Macintosh, false},
 		{"cp1004", charmap.Windows1252, false},
 		{"latin1", charmap.ISO8859_1, false},
 		{"ISO-8859-1", charmap.ISO8859_1, false},
-		{"latin1", charmap.ISO8859_1, false},
-		// {"ansi_x3.4-1968", charmap.Windows1252, false}, // US-ASCII
 		{"oem-850", charmap.CodePage850, false},
 		{"oem-852", charmap.CodePage852, false},
 		{"oem-855", charmap.CodePage855, false},
@@ -583,7 +580,9 @@ func TestConvert_swaps(t *testing.T) {
 				Output: tt.output,
 			}
 			c.Args.SwapChars = tt.swaps
-			_, _ = c.Swaps()
+			if _, err := c.Swaps(); err != nil {
+				t.Errorf("Convert.Swaps() error = %v", err)
+			}
 			if got := c.Output; !reflect.DeepEqual(got, tt.want) {
 				t.Errorf("Convert.Swaps() = %v, want %v", string(got), string(tt.want))
 			}

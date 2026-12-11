@@ -19,11 +19,6 @@ type Command struct {
 // Cmd returns the flags for the main cmd.
 var Cmd Command
 
-// Hex handles the dec and hex "raw" flag.
-var Hex struct {
-	Raw bool // raw output
-}
-
 // Info handles the info "format" flag.
 var Info struct {
 	Checksum bool   // show legacy checksums
@@ -90,13 +85,12 @@ func SwapChars(p *[]string, cc *cobra.Command) {
 }
 
 // OG handles the original flag that can be used for multiple commands.
-func OG(p *bool, cc *cobra.Command) error {
+func OG(p *bool, cc *cobra.Command) {
 	const name = "original"
 	cc.Flags().BoolVar(p, name, false,
 		"use the original document character encoding to print to terminal"+
 			"\nby default, "+meta.Bin+" view always prints texts as UTF-8"+
 			"\nthis flag only works with the inbuilt samples\n")
-	return nil
 }
 
 // Width handles the "width" flag.

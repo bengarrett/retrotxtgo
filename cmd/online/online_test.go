@@ -1,7 +1,9 @@
 package online_test
 
 import (
+	"errors"
 	"net/http"
+	"net/http/httptest"
 	"testing"
 
 	"github.com/bengarrett/retrotxtgo/cmd/online"
@@ -24,55 +26,94 @@ func TestReleaseAPI(t *testing.T) {
 func TestPing(t *testing.T) {
 	t.Parallel()
 
-	// Test with invalid URL
-	ok, err := online.Ping(t.Context(), "http://this-url-definitely-does-not-exist-anywhere.com/invalid")
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/ok":
+			w.WriteHeader(http.StatusOK)
+		case "/fail":
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer srv.Close()
+
+	ok, err := online.Ping(t.Context(), srv.URL+"/ok")
+	be.Err(t, err, nil)
+	be.Equal(t, ok, true)
+
+	ok, err = online.Ping(t.Context(), srv.URL+"/fail")
+	be.Err(t, err, nil)
+	be.Equal(t, ok, false)
+
+	// Unreachable server
+	closed := httptest.NewServer(http.NotFoundHandler())
+	closed.Close()
+	ok, err = online.Ping(t.Context(), closed.URL)
 	be.Equal(t, ok, false)
 	be.True(t, err != nil)
-	ok, err = online.Ping(t.Context(), online.ReleaseAPI)
-	if err != nil {
-		t.Logf("Network error (expected in some environments): %v", err)
-		return
-	}
-	be.True(t, ok)
 }
 
 func TestGet(t *testing.T) {
 	t.Parallel()
-	resp, body, err := online.Get(t.Context(), "http://this-url-definitely-does-not-exist-anywhere.com/invalid", "")
-	if resp != nil {
-		_ = resp.Body.Close()
-	}
-	be.True(t, err != nil)
-	be.Equal(t, resp, (*http.Response)(nil))
-	be.Equal(t, body, ([]byte)(nil))
 
-	// Test with GitHub API (real network call - skipped)
-	t.Skip("Skipping real network test for GitHub API")
-	resp, body, err = online.Get(t.Context(), online.ReleaseAPI, "")
-	if err != nil {
-		t.Logf("Network error (expected in some environments): %v", err)
-		return
-	}
+	const wantETag = `W/"abc123"`
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("If-None-Match") == wantETag {
+			w.WriteHeader(http.StatusNotModified)
+			return
+		}
+		w.Header().Set("ETag", wantETag)
+		_, _ = w.Write([]byte(`{"tag_name":"v1.2.3"}`))
+	}))
+	defer srv.Close()
+
+	resp, body, err := online.Get(t.Context(), srv.URL, "")
+	be.Err(t, err, nil)
 	be.True(t, resp != nil)
-	be.True(t, len(body) > 0)
+	_ = resp.Body.Close()
+	be.Equal(t, resp.StatusCode, http.StatusOK)
+	be.Equal(t, string(body), `{"tag_name":"v1.2.3"}`)
+
+	resp, _, err = online.Get(t.Context(), srv.URL, wantETag)
+	be.Err(t, err, nil)
+	be.True(t, resp != nil)
+	_ = resp.Body.Close()
+	be.Equal(t, resp.StatusCode, http.StatusNotModified)
 }
 
 func TestEndpoint(t *testing.T) {
 	t.Parallel()
 
-	// Test with invalid URL
-	matched, api, err := online.Endpoint(t.Context(), "http://this-url-definitely-does-not-exist-anywhere.com/invalid", "")
-	be.Equal(t, matched, false)
-	be.True(t, err != nil)
-	be.Equal(t, api, online.API{})
+	const wantETag = `W/"abc123"`
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/ok":
+			if r.Header.Get("If-None-Match") == wantETag {
+				w.WriteHeader(http.StatusNotModified)
+				return
+			}
+			w.Header().Set("ETag", wantETag)
+			_, _ = w.Write([]byte(`{"tag_name":"v1.2.3"}`))
+		case "/badjson":
+			_, _ = w.Write([]byte(`not json`))
+		}
+	}))
+	defer srv.Close()
 
-	// Test with GitHub API (real network call - skipped)
-	t.Skip("Skipping real network test for GitHub API")
-	matched, api, err = online.Endpoint(t.Context(), online.ReleaseAPI, "")
-	if err != nil {
-		t.Logf("Network error (expected in some environments): %v", err)
-		return
-	}
+	// 200 OK with JSON and ETag
+	matched, api, err := online.Endpoint(t.Context(), srv.URL+"/ok", "")
+	be.Err(t, err, nil)
 	be.Equal(t, matched, false)
-	be.True(t, len(api) > 0)
+	be.Equal(t, api["tag_name"], "v1.2.3")
+	be.Equal(t, api["etag"], wantETag)
+
+	// 304 Not Modified when ETag matches
+	matched, api, err = online.Endpoint(t.Context(), srv.URL+"/ok", wantETag)
+	be.Err(t, err, nil)
+	be.Equal(t, matched, true)
+	be.Equal(t, len(api), 0)
+
+	// Invalid JSON response
+	matched, _, err = online.Endpoint(t.Context(), srv.URL+"/badjson", "")
+	be.Equal(t, matched, false)
+	be.True(t, errors.Is(err, online.ErrJSON))
 }

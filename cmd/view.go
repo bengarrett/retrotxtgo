@@ -3,7 +3,6 @@ package cmd
 
 import (
 	"errors"
-	"log"
 	"strings"
 
 	"github.com/bengarrett/retrotxtgo/cmd/example"
@@ -86,9 +85,7 @@ func ViewInit() *cobra.Command {
 	flag.Encode(&f.Input, vc)
 	flag.Controls(&f.Controls, vc)
 	flag.SwapChars(&f.Swap, vc)
-	if err := flag.OG(&f.Original, vc); err != nil {
-		log.Fatal(err)
-	}
+	flag.OG(&f.Original, vc)
 	flag.Width(&f.Width, vc)
 	vc.Flags().SortFlags = false
 	return vc

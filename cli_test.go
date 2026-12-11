@@ -36,7 +36,7 @@ func buildCLI(t *testing.T) string {
 	if runtime.GOOS == "windows" {
 		bin += ".exe"
 	}
-	c := exec.Command("go", "build", "-o", bin, ".")
+	c := exec.CommandContext(t.Context(), "go", "build", "-o", bin, ".")
 	if out, err := c.CombinedOutput(); err != nil {
 		t.Fatalf("failed to build retrotxt binary: %v\n%s", err, out)
 	}
@@ -45,7 +45,7 @@ func buildCLI(t *testing.T) string {
 
 func runCLI(t *testing.T, bin string, stdin string, args ...string) (string, string, error) {
 	t.Helper()
-	c := exec.Command(bin, args...)
+	c := exec.CommandContext(t.Context(), bin, args...)
 	var stdout, stderr bytes.Buffer
 	c.Stdout = &stdout
 	c.Stderr = &stderr
@@ -84,7 +84,12 @@ func TestCLISmoke(t *testing.T) {
 		{name: "view shortcut", args: []string{asciiFile}, wantStdout: "ASCII"},
 		{name: "view multi file", args: []string{"view", asciiFile, utf8File}, wantStdout: "UTF-8"},
 		{name: "view pipe", args: []string{"view"}, stdin: "hello retrotxt\n", wantStdout: "hello retrotxt"},
-		{name: "view pipe ignores filenames", args: []string{"view", asciiFile}, stdin: "hello retrotxt\n", wantStdout: "hello retrotxt", wantStderr: "ignoring [filenames]"},
+		{
+			name:       "view pipe ignores filenames",
+			args:       []string{"view", asciiFile},
+			stdin:      "hello retrotxt\n",
+			wantStdout: "hello retrotxt", wantStderr: "ignoring [filenames]",
+		},
 		{name: "view no args", args: []string{"view"}, wantStdout: "Usage:"},
 		{name: "view missing file", args: []string{"view", "does-not-exist.txt"}, wantErr: true},
 
@@ -156,7 +161,7 @@ func TestCLIMultiFileSeparator(t *testing.T) {
 	for _, sub := range []string{"view", "dump"} {
 		t.Run(sub, func(t *testing.T) {
 			t.Parallel()
-			c := exec.Command(bin, sub, "a", "b")
+			c := exec.CommandContext(t.Context(), bin, sub, "a", "b")
 			c.Dir = dir
 			var stdout, stderr bytes.Buffer
 			c.Stdout = &stdout
@@ -180,7 +185,7 @@ func TestCLIShortcutRespectsAliases(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "l"), []byte("dummy file content\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	c := exec.Command(bin, "l")
+	c := exec.CommandContext(t.Context(), bin, "l")
 	c.Dir = dir
 	var stdout, stderr bytes.Buffer
 	c.Stdout = &stdout

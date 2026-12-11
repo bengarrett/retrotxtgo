@@ -76,34 +76,34 @@ func (files *Files) Zip(w io.Writer, name, comment string, ow bool) error {
 		w = io.Discard
 	}
 	const (
-		overwrite    = os.O_RDWR | os.O_CREATE
+		overwrite    = os.O_RDWR | os.O_CREATE | os.O_TRUNC
 		mustNotExist = os.O_RDWR | os.O_CREATE | os.O_EXCL
 		readWriteAll = 0o666
 	)
 	var (
-		err error
-		unq string
-		f   *os.File
+		err    error
+		target string
+		f      *os.File
 	)
 	switch ow {
 	case true:
-		f, err = os.OpenFile(name, overwrite, readWriteAll)
+		target = name
+		f, err = os.OpenFile(target, overwrite, readWriteAll)
 		if err != nil {
 			return fmt.Errorf(format, "open", name, err)
 		}
-		defer f.Close()
 	default:
-		unq, err = UniqueName(name)
+		target, err = UniqueName(name)
 		if err != nil {
 			return fmt.Errorf(format, "unique name", name, err)
 		}
-		w, err = os.OpenFile(unq, mustNotExist, readWriteAll)
+		f, err = os.OpenFile(target, mustNotExist, readWriteAll)
 		if err != nil {
 			return fmt.Errorf(format, "create", name, err)
 		}
-		defer f.Close()
 	}
-	zipper := zip.NewWriter(w)
+	defer f.Close()
+	zipper := zip.NewWriter(f)
 	defer zipper.Close()
 	if comment != "" {
 		if err := zipper.SetComment(comment); err != nil {
@@ -118,13 +118,13 @@ func (files *Files) Zip(w io.Writer, name, comment string, ow bool) error {
 	if err := zipper.Close(); err != nil {
 		return fmt.Errorf(format, "close", "zip writer", err)
 	}
-	s, err := os.Stat(unq)
+	s, err := os.Stat(target)
 	if err != nil {
-		return fmt.Errorf(format, "stat", unq, err)
+		return fmt.Errorf(format, "stat", target, err)
 	}
-	abs, err := filepath.Abs(s.Name())
+	abs, err := filepath.Abs(target)
 	if err != nil {
-		return fmt.Errorf(format, "filepath abs", s.Name(), err)
+		return fmt.Errorf(format, "filepath abs", target, err)
 	}
 	fmt.Fprintln(w, "created zip file:", abs,
 		humanize.Decimal(s.Size(), language.AmericanEnglish))

@@ -92,3 +92,48 @@ func TestCharX3467(t *testing.T) {
 	r = xud.Char(xud.XUserDefined1967, 130)
 	be.Equal(t, int32(32), r)
 }
+
+func TestCodePage(t *testing.T) {
+	t.Parallel()
+	be.Equal(t, xud.CodePage("ascii-63"), xud.XUserDefined1963)
+	be.Equal(t, xud.CodePage("1965"), xud.XUserDefined1965)
+	be.Equal(t, xud.CodePage("ansi"), xud.XUserDefined1967)
+	be.Equal(t, xud.CodePage("iso-8859-11"), xud.XUserDefinedISO11)
+	be.True(t, xud.CodePage("unknown") == nil)
+}
+
+func TestISO885911(t *testing.T) {
+	t.Parallel()
+	be.Equal(t, xud.Name(xud.XUserDefinedISO11), "iso-8859-11")
+	be.Equal(t, xud.Numeric(xud.XUserDefinedISO11), "11")
+	be.Equal(t, xud.Alias(xud.XUserDefinedISO11), "iso885911")
+	be.Equal(t, xud.Char(xud.XUserDefinedISO11, 0xA1), int32(-1))
+	be.Equal(t, xud.Char(xud.XUserDefinedISO11, 0xDB), int32(-1))
+	be.Equal(t, xud.Char(xud.XUserDefinedISO11, 65), int32(-1)) // ASCII skipped
+}
+
+func TestFootnote1965AndNil(t *testing.T) {
+	t.Parallel()
+	// nil writer should not panic
+	xud.Footnote(nil, xud.XUserDefined1963)
+
+	s := &strings.Builder{}
+	xud.Footnote(s, xud.XUserDefined1965)
+	be.True(t, strings.Contains(s.String(), "* ASA X3.4 1965"))
+}
+
+func TestCharX3463And65Edges(t *testing.T) {
+	t.Parallel()
+	// X3.4 1963
+	be.Equal(t, xud.Char(xud.XUserDefined1963, 95), rune('←'))
+	be.Equal(t, xud.Char(xud.XUserDefined1963, 128), rune(' '))
+	be.Equal(t, xud.Char(xud.XUserDefined1963, 65), rune('A'))
+
+	// X3.4 1965
+	be.Equal(t, xud.Char(xud.XUserDefined1965, 26), rune(' '))
+	be.Equal(t, xud.Char(xud.XUserDefined1965, 64), rune('`'))
+	be.Equal(t, xud.Char(xud.XUserDefined1965, 96), rune('@'))
+	be.Equal(t, xud.Char(xud.XUserDefined1965, 124), rune('¬'))
+	be.Equal(t, xud.Char(xud.XUserDefined1965, 126), rune('|'))
+	be.Equal(t, xud.Char(xud.XUserDefined1965, 128), rune(' '))
+}

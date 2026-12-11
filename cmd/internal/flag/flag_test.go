@@ -1,6 +1,4 @@
 // Package
-//
-//nolint:funlen
 package flag_test
 
 import (

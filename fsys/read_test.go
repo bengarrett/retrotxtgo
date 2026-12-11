@@ -100,8 +100,7 @@ func TestReadControls(t *testing.T) {
 	})
 }
 
-func TestIsPipe(t *testing.T) {
-	t.Parallel()
+func TestIsPipe(t *testing.T) { //nolint:paralleltest
 	x, err := fsys.IsPipe()
 	be.Err(t, err, nil)
 	be.True(t, !x)
@@ -258,18 +257,19 @@ func TestReadPipe(t *testing.T) { //nolint:paralleltest
 		{"nl", args{"hello\nworld"}, []byte("hello\nworld\n"), false},
 		{"utf8", args{"hello 😄"}, []byte("hello 😄\n"), false},
 	}
+	stdin := os.Stdin
+	t.Cleanup(func() {
+		os.Stdin = stdin
+	})
 	t.Run("", func(t *testing.T) {
 		for _, tt := range tests {
 			r, err := mock.Input(tt.args.input)
 			if err != nil {
 				t.Error(err)
 			}
-			stdin := os.Stdin
-			defer func() {
-				os.Stdin = stdin
-			}()
 			os.Stdin = r
 			gotB, err := fsys.ReadPipe()
+			os.Stdin = stdin
 			if (err != nil) != tt.wantErr {
 				t.Errorf("ReadPipe() error = %v, wantErr %v", err, tt.wantErr)
 				return

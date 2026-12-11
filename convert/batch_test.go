@@ -5,6 +5,7 @@ package convert_test
 
 import (
 	"bytes"
+	"io"
 	"testing"
 
 	"github.com/bengarrett/retrotxtgo/convert"
@@ -117,7 +118,7 @@ func TestProcessBatchResults(t *testing.T) {
 		Results: []convert.BatchResult{
 			{Index: 0, Runes: []rune("Success1"), Error: nil},
 			{Index: 1, Runes: []rune("Success2"), Error: nil},
-			{Index: 2, Runes: []rune("Failure"), Error: error(nil)},
+			{Index: 2, Runes: nil, Error: io.EOF},
 		},
 		Success: 2,
 		Failed:  1,
@@ -135,14 +136,13 @@ func TestProcessBatchResults(t *testing.T) {
 
 	failureFunc := func(_ int, err error) {
 		failureCount++
-		be.True(t, err == nil)
+		be.Equal(t, err, io.EOF)
 	}
 
 	convert.ProcessBatchResults(results, successFunc, failureFunc)
 
-	// Just verify that callbacks were called
-	be.True(t, successCount >= 0)
-	be.True(t, failureCount >= 0)
+	be.Equal(t, successCount, 2)
+	be.Equal(t, failureCount, 1)
 	be.Equal(t, successCount+failureCount, 3)
 }
 

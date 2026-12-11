@@ -31,18 +31,38 @@ func ExampleTar() {
 }
 
 func ExampleTouch() {
-	file, _ := fsys.Touch("example.txt")
+	file, err := fsys.Touch(filepath.Join(os.TempDir(), "example.txt"))
+	if err != nil {
+		fmt.Print(err)
+		return
+	}
 	defer os.Remove(file)
-	s, _ := os.Stat(file)
+	s, err := os.Stat(file)
+	if err != nil {
+		fmt.Print(err)
+		return
+	}
 	fmt.Printf("%s, %d", s.Name(), s.Size())
 	// Output:example.txt, 0
 }
 
 func ExampleWrite() {
-	file, _ := fsys.Touch("example.txt")
+	file, err := fsys.Touch(filepath.Join(os.TempDir(), "example.txt"))
+	if err != nil {
+		fmt.Print(err)
+		return
+	}
 	defer os.Remove(file)
-	i, _, _ := fsys.Write(file, []byte("hello world")...)
-	s, _ := os.Stat(file)
+	i, _, err := fsys.Write(file, []byte("hello world")...)
+	if err != nil {
+		fmt.Print(err)
+		return
+	}
+	s, err := os.Stat(file)
+	if err != nil {
+		fmt.Print(err)
+		return
+	}
 	fmt.Printf("%s, %d", s.Name(), i)
 	// Output:example.txt, 11
 }
@@ -72,9 +92,12 @@ func TestRead(t *testing.T) {
 			os.Remove(large)
 		})
 		for _, tt := range tests {
-			_, err := fsys.Read(tt.args.name)
+			got, err := fsys.Read(tt.args.name)
 			if (err != nil) != tt.wantErr {
 				t.Errorf("Read(%q) error = %v, wantErr %v", tt.args.name, err, tt.wantErr)
+			}
+			if !tt.wantErr && len(got) == 0 {
+				t.Errorf("Read(%q) returned empty bytes", tt.args.name)
 			}
 		}
 	})
@@ -264,10 +287,7 @@ func Test_word(t *testing.T) {
 
 func TestTouch(t *testing.T) {
 	t.Parallel()
-	tmp0 := filepath.Join(os.TempDir(), "testtouch")
-	t.Cleanup(func() {
-		os.Remove(tmp0)
-	})
+	tmp0 := filepath.Join(t.TempDir(), "testtouch")
 	type args struct {
 		name string
 	}

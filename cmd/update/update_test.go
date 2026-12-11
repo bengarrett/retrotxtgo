@@ -12,13 +12,17 @@ const (
 )
 
 func TestCacheSet(t *testing.T) {
-	t.Parallel()
-	t.Run("cache set", func(t *testing.T) {
-		t.Parallel()
-		if err := update.CacheSet(etag, alpha); err != nil {
-			t.Error(err)
-		}
-	})
+	dir := t.TempDir()
+	t.Setenv("HOME", dir)
+	t.Setenv("XDG_DATA_HOME", dir)
+
+	if err := update.CacheSet(etag, alpha); err != nil {
+		t.Fatalf("CacheSet() error = %v", err)
+	}
+	got := update.CacheGet()
+	if got.Etag != etag || got.Version != alpha {
+		t.Errorf("CacheGet() = %+v, want {Etag:%q Version:%q}", got, etag, alpha)
+	}
 }
 
 func TestCompare(t *testing.T) {

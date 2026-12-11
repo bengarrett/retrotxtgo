@@ -3,6 +3,7 @@ package term_test
 import (
 	"fmt"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/bengarrett/retrotxtgo/term"
@@ -110,10 +111,9 @@ func TestTerm16M(t *testing.T) {
 	})
 }
 
-func TestUnderlineChar(t *testing.T) {
+func TestUnderlineChar(t *testing.T) { //nolint:paralleltest
 	color.Enable = true
 	t.Cleanup(func() { color.Enable = false })
-	t.Parallel()
 	tests := []struct {
 		name    string
 		c       string
@@ -131,19 +131,22 @@ func TestUnderlineChar(t *testing.T) {
 		{"😀b", string([]byte{240, 159, 152, 128}), "\x1b[0m\x1b[4m😀\x1b[0m", false},
 		{"string", "blahblah", "\x1b[0m\x1b[4mb\x1b[0m", false},
 	}
-	t.Run("", func(t *testing.T) {
-		t.Parallel()
-		for _, tt := range tests {
-			gotS, err := term.UnderlineChar(tt.c)
-			if (err != nil) != tt.wantErr {
-				t.Errorf("underlineChar() error = %v, wantErr %v", err, tt.wantErr)
-				return
-			}
-			if gotS != tt.wantS {
-				t.Errorf("underlineChar() = %v, want %v", gotS, tt.wantS)
-			}
+	for _, tt := range tests {
+		gotS, err := term.UnderlineChar(tt.c)
+		if (err != nil) != tt.wantErr {
+			t.Errorf("underlineChar() error = %v, wantErr %v", err, tt.wantErr)
+			return
 		}
-	})
+		if gotS != tt.wantS {
+			t.Errorf("underlineChar() = %v, want %v", gotS, tt.wantS)
+		}
+	}
+	// color disabled returns plain first rune
+	color.Enable = false
+	gotS, err := term.UnderlineChar("Z")
+	if err != nil || gotS != "Z" {
+		t.Errorf("UnderlineChar(Z) with color disabled = (%q, %v), want (%q, nil)", gotS, err, "Z")
+	}
 }
 
 func TestCenter(t *testing.T) {
@@ -169,4 +172,80 @@ func TestCenter(t *testing.T) {
 			}
 		}
 	})
+}
+
+func TestBorderString(t *testing.T) {
+	t.Parallel()
+	got := term.BorderString("hello")
+	if !strings.Contains(got, "hello") || !strings.Contains(got, "─") {
+		t.Errorf("BorderString() = %q, expected bordered text", got)
+	}
+}
+
+func TestGetEnv(t *testing.T) {
+	const key = "RETROTXT_TEST_ENV"
+	t.Setenv(key, "value123")
+	if got := term.GetEnv(key); got != "value123" {
+		t.Errorf("GetEnv(%q) = %q, want %q", key, got, "value123")
+	}
+	if got := term.GetEnv("RETROTXT_UNSET_ENV_KEY"); got != "" {
+		t.Errorf("GetEnv(unset) = %q, want empty", got)
+	}
+}
+
+func TestStyleHelpers(t *testing.T) {
+	t.Parallel()
+	if got := term.Inform(); got == "" {
+		t.Errorf("Inform() returned empty string")
+	}
+	if got := term.Example("retrotxt list"); !strings.Contains(got, "retrotxt list") {
+		t.Errorf("Example() = %q", got)
+	}
+	if got := term.Fuzzy("hint"); !strings.Contains(got, "hint") {
+		t.Errorf("Fuzzy() = %q", got)
+	}
+	if got := term.Info("detail"); !strings.Contains(got, "detail") {
+		t.Errorf("Info() = %q", got)
+	}
+	if got := term.Secondary("sub"); !strings.Contains(got, "sub") {
+		t.Errorf("Secondary() = %q", got)
+	}
+}
+
+func TestUnderlineKeys(t *testing.T) {
+	t.Parallel()
+	got := term.UnderlineKeys("color", "json.min", "text")
+	if !strings.Contains(got, "color") || !strings.Contains(got, "json.min") || !strings.Contains(got, "text") {
+		t.Errorf("UnderlineKeys() = %q", got)
+	}
+}
+
+func TestOptionsFlags(t *testing.T) {
+	t.Parallel()
+	var sb strings.Builder
+	term.Options(&sb, "format", true, true, "color", "json", "text")
+	got := sb.String()
+	if !strings.Contains(got, "format") || !strings.Contains(got, "color") || !strings.Contains(got, "json") {
+		t.Errorf("Options() = %q", got)
+	}
+}
+
+func TestTermBasicTypes(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		basic string
+		want  string
+	}{
+		{"linux", "none"},
+		{"konsole-256color", "terminal256"},
+		{"rxvt-unicode", "terminal256"},
+		{"vt100", "terminal"},
+		{"xterm-16color", "terminal"},
+		{"xterm-88color", "terminal"},
+	}
+	for _, tt := range tests {
+		if got := term.Term("", tt.basic); got != tt.want {
+			t.Errorf("Term(\"\", %q) = %q, want %q", tt.basic, got, tt.want)
+		}
+	}
 }

@@ -59,7 +59,6 @@ func TestRead(t *testing.T) {
 	t.Cleanup(func() {
 		os.Remove(tmp)
 	})
-	fmt.Fprintln(os.Stdout, "path:", tmp)
 	var got info.Detail
 	got.LegacySums = true
 	if err := got.Read(tmp); err != nil {
@@ -150,11 +149,12 @@ func TestMarshal_text(t *testing.T) {
 	var d info.Detail
 	d.LegacySums = true
 	if err := d.Read(tmp); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+		t.Fatalf("Read() error = %v", err)
 	}
 	s := &strings.Builder{}
-	_ = d.Marshal(s, info.PlainText)
+	if err := d.Marshal(s, info.PlainText); err != nil {
+		t.Fatalf("Marshal() error = %v", err)
+	}
 	if got := len(s.String()); got < want {
 		t.Errorf("Marshal() text = %v, want %v", got, want)
 	}

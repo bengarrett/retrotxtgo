@@ -2,6 +2,7 @@ package table_test
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/bengarrett/retrotxtgo/table"
@@ -26,10 +27,14 @@ func TestTable(t *testing.T) {
 	t.Run("", func(t *testing.T) {
 		t.Parallel()
 		for _, tt := range tests {
-			err := table.Table(nil, tt.name)
+			var sb strings.Builder
+			err := table.Table(&sb, tt.name)
 			if (err != nil) != tt.wantErr {
 				t.Errorf("Table() error = %v, wantErr %v", err, tt.wantErr)
 				return
+			}
+			if !tt.wantErr && sb.Len() == 0 {
+				t.Errorf("Table(%q) wrote empty output", tt.name)
 			}
 		}
 	})

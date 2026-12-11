@@ -31,7 +31,9 @@ func TestCharmaps(t *testing.T) {
 func TestList(t *testing.T) {
 	t.Parallel()
 	w := &strings.Builder{}
-	_ = table.List(w)
+	if err := table.List(w); err != nil {
+		t.Fatalf("List() error = %v", err)
+	}
 	if w.String() == "" {
 		t.Errorf("List() do not want %v", w)
 	}

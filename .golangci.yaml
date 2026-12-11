@@ -24,6 +24,7 @@ linters:
       - linters:
           - exhaustive
           - exhaustruct_v5
+          - funlen
           - gochecknoinits
           - gocognit
           - goconst

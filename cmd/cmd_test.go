@@ -92,8 +92,7 @@ func Test_InfoText(t *testing.T) { //nolint:paralleltest
 	})
 }
 
-func Test_InfoData(t *testing.T) {
-	t.Parallel()
+func Test_InfoData(t *testing.T) { //nolint:paralleltest
 	type Sizes struct {
 		Bytes int `json:"bytes" xml:"bytes"`
 	}
@@ -102,7 +101,6 @@ func Test_InfoData(t *testing.T) {
 		Size Sizes  `json:"size"     xml:"size"`
 	}
 	t.Run("info format json/xml", func(t *testing.T) {
-		t.Parallel()
 		err := filepath.Walk(root,
 			func(path string, info os.FileInfo, err error) error {
 				if err != nil {

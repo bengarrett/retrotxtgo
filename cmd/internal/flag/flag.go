@@ -9,7 +9,6 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"strconv"
 	"strings"
 
 	"github.com/bengarrett/retrotxtgo/convert"
@@ -76,10 +75,14 @@ func Args(cmd *cobra.Command, args ...string) (
 		SwapChars: View().Swap,
 		MaxWidth:  View().Width,
 	}
-	converter.Args = setFlags(cmd, converter.Args)
+	var err error
+	converter.Args, err = setFlags(cmd, converter.Args)
+	if err != nil {
+		return nil, nil, sample.Flags{}, err
+	}
 	pipeOW, err := fsys.IsPipe()
 	if err != nil {
-		logs.Fatal(err)
+		return nil, nil, sample.Flags{}, fmt.Errorf("flag args: %w", err)
 	}
 	if pipeOW {
 		converter.Input.Encoding = unicode.UTF16(unicode.LittleEndian, unicode.UseBOM)
@@ -89,9 +92,8 @@ func Args(cmd *cobra.Command, args ...string) (
 		}
 		args = reset
 	} else {
-		err := Help(cmd, args...)
-		if err != nil {
-			logs.Fatal(err)
+		if err := Help(cmd, args...); err != nil {
+			return nil, nil, sample.Flags{}, fmt.Errorf("flag args: %w", err)
 		}
 	}
 	if len(args) == 0 {
@@ -113,38 +115,34 @@ func Args(cmd *cobra.Command, args ...string) (
 }
 
 // setFlags applies the flag arguments to a convert flag struct.
-func setFlags(cmd *cobra.Command, flag convert.Flag) convert.Flag {
+func setFlags(cmd *cobra.Command, flag convert.Flag) (convert.Flag, error) {
 	const (
 		controls  = "controls"
 		swapChars = "swap-chars"
 		width     = "width"
 	)
-	if c := cmd.Flags().Lookup(controls); c != nil && c.Changed {
-		const sep, minChrs = ",", 2
-		val := c.Value.String()
-		if len(val) > minChrs {
-			val = val[1 : len(val)-1]
+	if cmd.Flags().Changed(controls) {
+		ctrls, err := cmd.Flags().GetStringSlice(controls)
+		if err != nil {
+			return flag, fmt.Errorf("flag controls: %w", err)
 		}
-		ctrls := strings.Split(val, sep)
 		flag.Controls = ctrls
 	}
-	if s := cmd.Flags().Lookup(swapChars); s != nil && s.Changed {
-		const sep, minChrs = ",", 2
-		val := s.Value.String()
-		if len(val) > minChrs {
-			val = val[1 : len(val)-1]
+	if cmd.Flags().Changed(swapChars) {
+		swaps, err := cmd.Flags().GetStringSlice(swapChars)
+		if err != nil {
+			return flag, fmt.Errorf("flag swap-chars: %w", err)
 		}
-		swaps := strings.Split(val, sep)
 		flag.SwapChars = swaps
 	}
-	if w := cmd.Flags().Lookup(width); w != nil && w.Changed {
-		i, err := strconv.Atoi(w.Value.String())
+	if cmd.Flags().Changed(width) {
+		i, err := cmd.Flags().GetInt(width)
 		if err != nil {
-			logs.Fatal(err)
+			return flag, fmt.Errorf("flag width: %w", err)
 		}
 		flag.MaxWidth = i
 	}
-	return flag
+	return flag, nil
 }
 
 // Default returns a default encoding when the "input" flag is unused.
