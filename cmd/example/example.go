@@ -98,7 +98,7 @@ func cmd() string {
 	fmt.Fprintf(s, "  %s example\t\t\t# Browse and view built-in sample files\n\n", meta.Bin)
 
 	fmt.Fprintf(s, "  %s list\t\t\t\t# List supported legacy code pages\n", meta.Bin)
-	fmt.Fprintf(s, "  %s tables\t\t\t# Show all code page character tables\n", meta.Bin)
+	fmt.Fprintf(s, "  %s table --all\t\t\t# Show all code page character tables\n", meta.Bin)
 	fmt.Fprintf(s, "  %s table [codepage]\t\t# Display specific code page table(s)\n", meta.Bin)
 	fmt.Fprintf(s, "  %s lang\t\t\t\t# List languages supported by code pages\n\n", meta.Bin)
 

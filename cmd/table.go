@@ -16,7 +16,7 @@ func Table() *cobra.Command {
 	l := "Display one or more code page tables."
 	expl := strings.Builder{}
 	example.Table.String(&expl)
-	return &cobra.Command{
+	c := &cobra.Command{
 		Use:     "table [code page names or aliases]",
 		Aliases: []string{"t"},
 		Short:   s,
@@ -24,12 +24,17 @@ func Table() *cobra.Command {
 		Example: expl.String(),
 		GroupID: IDcodepage,
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if all, _ := cmd.Flags().GetBool("all"); all {
+				return list.Tables(cmd.OutOrStdout())
+			}
 			if err := flag.Help(cmd, args...); err != nil {
 				return fmt.Errorf("command table: %w", err)
 			}
 			return list.Table(cmd.OutOrStdout(), args...)
 		},
 	}
+	c.Flags().BoolP("all", "a", false, "display all code page character tables")
+	return c
 }
 
 func Tables() *cobra.Command {
@@ -37,6 +42,7 @@ func Tables() *cobra.Command {
 		Use:     "tables",
 		Short:   "Display all code page character tables",
 		Long:    "Display all code page character tables.",
+		Hidden:  true,
 		GroupID: IDcodepage,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return list.Tables(cmd.OutOrStdout())

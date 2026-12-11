@@ -71,6 +71,12 @@ func Execute(ctx context.Context) error {
 	Cmd.SetHelpCommandGroupID(IDcodepage)
 	// hide the cobra errors.
 	Cmd.SilenceErrors = true // set to false to debug errors
+	// strip verbose "[=true|false]" from pflag bool usages.
+	cobra.AddTemplateFunc("cleanFlags", func(s string) string {
+		return strings.ReplaceAll(s, "[=true|false]", "")
+	})
+	tmpl := strings.ReplaceAll(Cmd.UsageTemplate(), ".FlagUsages", ".FlagUsages | cleanFlags")
+	Cmd.SetUsageTemplate(tmpl)
 	// build the version flag template only when -v / --version is requested.
 	Cmd.Version = meta.String()
 	if wantsVersion(os.Args[1:]) {
@@ -173,6 +179,4 @@ func init() {
 	f := &cobra.Group{ID: IDfile, Title: "File Commands:"}
 	s := &cobra.Group{ID: IDsample, Title: "Sample Commands:"}
 	Cmd.AddGroup(c, f, s)
-	// create a version flag that only works on root.
-	Cmd.LocalNonPersistentFlags().BoolP("version", "v", false, "")
 }

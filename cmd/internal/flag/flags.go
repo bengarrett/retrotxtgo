@@ -51,6 +51,7 @@ func Controls(p *[]string, cc *cobra.Command) {
 		`implement these control codes (default "eof,tab")`+
 			`
   separate multiple controls with commas
+  none   disable all default control codes
   eof    end of file mark
   tab    horizontal tab
   bell   audio terminal alert
@@ -75,6 +76,7 @@ func SwapChars(p *[]string, cc *cobra.Command) {
 	cc.Flags().StringSliceVarP(p, "swap-chars", "x", []string{},
 		`swap out these characters with common alternatives (default "null,bar")
   separate multiple values with commas
+  none	disable all default character swaps
   null	C null for a space
   bar	Unicode vertical bar | for the IBM broken pipe ¦
   house	IBM house ⌂ for the Greek capital delta Δ

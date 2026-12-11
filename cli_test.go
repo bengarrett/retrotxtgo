@@ -112,8 +112,10 @@ func TestCLISmoke(t *testing.T) {
 		{name: "list", args: []string{"list"}, wantStdout: "IBM Code Page 437"},
 		{name: "lang", args: []string{"lang"}, wantStdout: "English"},
 		{name: "table cp437", args: []string{"table", "cp437"}, wantStdout: "IBM Code Page 437"},
+		{name: "table all", args: []string{"table", "--all"}, wantStdout: "IBM Code Page 437"},
 		{name: "tables", args: []string{"tables"}, wantStdout: "IBM Code Page 437"},
 		{name: "example", args: []string{"example"}, wantStdout: "ANSI art"},
+		{name: "example view", args: []string{"example", "us-ascii"}, wantStdout: "ASCII"},
 
 		// hex & dec
 		{name: "hex", args: []string{"hex", "FF"}, wantStdout: "255"},
