@@ -5,7 +5,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"log"
 	"math"
 	"os"
 	"runtime"
@@ -31,10 +30,8 @@ func Template(ctx context.Context, wr io.Writer) error {
 	if err != nil {
 		exe = err.Error()
 	}
-	tag, err := update.Check(ctx)
-	if err != nil {
-		return fmt.Errorf(format, err)
-	}
+	// Update check is best-effort; offline or API errors must not break --version.
+	tag, _ := update.Check(ctx)
 	appDate := ""
 	if meta.App.Date != meta.Placeholder {
 		appDate = fmt.Sprintf(" (%s)", meta.App.Date)
@@ -102,18 +99,18 @@ func Terminal() string {
 		return unknown()
 	}
 	defer restoreTerm(oldState)
-	w, h, err := term.GetSize(fd)
+	w, h, sizeErr := term.GetSize(fd)
 	// code source: https://gist.github.com/mattn/00cf5b7e38f4cceaf7077f527479870c
 	if os.Getenv("WT_SESSION") != "" {
 		const s = "Windows Terminal"
-		if err != nil {
+		if sizeErr != nil {
 			return s
 		}
 		return fmt.Sprintf(format, s, w, h)
 	}
 	if isatty.IsCygwinTerminal(os.Stdout.Fd()) {
 		const s = "Cygwin"
-		if err != nil {
+		if sizeErr != nil {
 			return s
 		}
 		return fmt.Sprintf(format, s, w, h)
@@ -122,24 +119,30 @@ func Terminal() string {
 	if err != nil {
 		return unknown()
 	}
-	defer os.Stdout.SetReadDeadline(time.Time{})
-	const timeout = 10 * time.Millisecond
-	time.Sleep(timeout)
+	const timeout = 50 * time.Millisecond
+	_ = os.Stdin.SetReadDeadline(time.Now().Add(timeout))
+	defer func() {
+		_ = os.Stdin.SetReadDeadline(time.Time{})
+	}()
 
 	var b [100]byte
-	n, err := os.Stdout.Read(b[:])
+	n, err := os.Stdin.Read(b[:])
 	if err != nil {
 		return unknown()
 	}
 	if n > 0 {
-		return fmt.Sprintf(format, "VT100 compatible", w, h)
+		const s = "VT100 compatible"
+		if sizeErr != nil {
+			return s
+		}
+		return fmt.Sprintf(format, s, w, h)
 	}
 	return unknown()
 }
 
 func restoreTerm(oldState *term.State) {
 	if err := term.Restore(fd(), oldState); err != nil {
-		log.Fatal(err)
+		fmt.Fprintf(os.Stderr, "restore terminal: %v\n", err)
 	}
 }
 

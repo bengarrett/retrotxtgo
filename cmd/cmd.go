@@ -86,13 +86,15 @@ func Execute(ctx context.Context) error {
 	Cmd.SetHelpCommandGroupID(IDcodepage)
 	// hide the cobra errors.
 	Cmd.SilenceErrors = true // set to false to debug errors
-	// build the version flag template.
+	// build the version flag template only when -v / --version is requested.
 	Cmd.Version = meta.String()
-	s := strings.Builder{}
-	if err := version.Template(ctx, &s); err != nil {
-		return fmt.Errorf(format, err)
+	if wantsVersion(os.Args[1:]) {
+		s := strings.Builder{}
+		if err := version.Template(ctx, &s); err != nil {
+			return fmt.Errorf(format, err)
+		}
+		Cmd.SetVersionTemplate(s.String())
 	}
-	Cmd.SetVersionTemplate(s.String())
 
 	viewCmdShortcut()
 
@@ -110,6 +112,15 @@ func Execute(ctx context.Context) error {
 		return fmt.Errorf("%w: %s %s", errE, meta.Bin, strings.TrimSpace(args))
 	}
 	return nil
+}
+
+func wantsVersion(args []string) bool {
+	for _, a := range args {
+		if a == "-v" || a == "--version" {
+			return true
+		}
+	}
+	return false
 }
 
 // viewCmdShortcut injects the "view" argument to the os command-line arguments

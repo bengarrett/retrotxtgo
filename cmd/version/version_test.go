@@ -1,6 +1,7 @@
 package version_test
 
 import (
+	"runtime"
 	"strings"
 	"testing"
 
@@ -42,6 +43,9 @@ func TestTemplate(t *testing.T) { //nolint:paralleltest
 func TestTerminal(t *testing.T) {
 	t.Parallel()
 	s := version.Terminal()
-	find := strings.Contains(s, "unknown")
-	be.True(t, find)
+	want := "unknown"
+	if runtime.GOOS == "windows" {
+		want = "PowerShell"
+	}
+	be.True(t, strings.Contains(s, want))
 }
