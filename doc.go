@@ -32,13 +32,12 @@ The commands are:
 
 	dec         Conversion of decimal to hexadecimal numbers
 	dump        Dump the hex data of files to the terminal
-	example     List the included sample text files available for use with the info and view commands
+	example     Browse and view the included sample text files
 	hex         Conversion of hexadecimal to decimal numbers
 	info        Information on a text file
 	lang        List the natural languages of legacy code pages
 	list        List the legacy code pages that Retrotxt can convert to UTF-8
 	table       Display one or more code page tables showing all the characters in use
-	tables      Display the characters of every code page table in use
 	view        Print a text file to the terminal using standard output
 
 # Examples
@@ -60,17 +59,18 @@ To display a text file to the terminal by supplying the source encoding:
 
 	retrotxt view [filenames] --input iso-8859-1
 
-To list the sample text files:
+To browse or view the sample text files:
 
 	retrotxt example
+	retrotxt example [sample names]
 
 To list the supported code page encodings with names and aliases:
 
 	retrotxt list
 
-To list the supported code pages and characters as tables:
+To list all supported code pages and characters as tables:
 
-	retrotxt tables
+	retrotxt table --all
 
 To list a code page and its characters as a table:
 
