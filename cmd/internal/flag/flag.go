@@ -1,6 +1,6 @@
 // Package flag provides the command flags handlers.
 //
-//nolint:exhaustruct_v5
+//nolint:exhaustruct_v5,ireturn
 package flag
 
 import (

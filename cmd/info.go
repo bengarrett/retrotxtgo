@@ -1,4 +1,4 @@
-//nolint:exhaustruct_v5,wrapcheck
+//nolint:exhaustruct_v5,gochecknoinits,wrapcheck
 package cmd
 
 import (

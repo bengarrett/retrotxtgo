@@ -1,4 +1,4 @@
-//nolint:exhaustruct_v5
+//nolint:exhaustruct_v5,gochecknoinits
 package cmd
 
 import (

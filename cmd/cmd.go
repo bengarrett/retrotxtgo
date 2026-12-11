@@ -1,6 +1,6 @@
 // Package cmd handles the terminal interface, user flags and arguments.
 //
-//nolint:exhaustruct_v5
+//nolint:exhaustruct_v5,gochecknoglobals,gochecknoinits
 package cmd
 
 import (

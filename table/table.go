@@ -1,4 +1,6 @@
 // Package table creates a table of all the characters in the named 8-bit character set.
+//
+//nolint:ireturn
 package table
 
 import (

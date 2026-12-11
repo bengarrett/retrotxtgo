@@ -12,6 +12,8 @@ import (
 
 // goreleaser generated ldflags containers.
 // https://goreleaser.com/cookbooks/using-main.version
+//
+//nolint:gochecknoglobals
 var (
 	version = meta.GoBuild
 	commit  = meta.Placeholder

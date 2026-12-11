@@ -1,4 +1,6 @@
 // Package
+//
+//nolint:gochecknoglobals
 package flag_test
 
 import (

@@ -162,7 +162,7 @@ func Filler(sizeMB float64) string {
 	s := make([]rune, int(f))
 	// generate random string
 	for i := range s {
-		s[i] = chars[mr.Intn(charsLen)]
+		s[i] = chars[mr.Intn(charsLen)] //nolint:gosec
 	}
 	return string(s)
 }

@@ -1,4 +1,6 @@
 // Package list provides the list command run function.
+//
+//nolint:gochecknoglobals
 package list
 
 import (

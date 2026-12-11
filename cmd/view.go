@@ -1,4 +1,4 @@
-//nolint:exhaustruct_v5,wrapcheck
+//nolint:exhaustruct_v5,gochecknoglobals,wrapcheck
 package cmd
 
 import (

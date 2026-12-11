@@ -1,3 +1,4 @@
+//nolint:cyclop,funlen,ireturn
 package convert
 
 import (

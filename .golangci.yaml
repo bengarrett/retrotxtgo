@@ -4,6 +4,7 @@ linters:
   disable:
     - depguard
     - exhaustruct
+    - gochecknoinits
     - gomodguard # retired
     - nlreturn
     - noinlineerr
@@ -13,6 +14,8 @@ linters:
   settings:
     cyclop:
       max-complexity: 15
+    nolintlint:
+      allow-unused: false
   exclusions:
     generated: lax
     presets:
@@ -30,41 +33,6 @@ linters:
           - goconst
           - wrapcheck
         path: _test.go
-      - linters:
-          - gochecknoglobals
-          - gochecknoinits
-        path: cmd/(.+)\.go
-      - linters:
-          - gochecknoglobals
-        path: main.go
-      - linters:
-          - ireturn
-        path: cmd/internal/flag/flag.go
-      - linters:
-          - gochecknoglobals
-        path: meta/meta.go
-      - linters:
-          - cyclop
-          - funlen
-          - ireturn
-        path: convert/encoding.go
-      - linters:
-          - gosec
-          - lll
-        path: info/detail.go
-      - linters:
-          - gosec
-        path: internal/mock/mock.go
-      - linters:
-          - err113
-        path: logs/logs_test.go
-      - linters:
-          - ireturn
-        path: table/table.go
-      - linters:
-          - gochecknoglobals
-          - ireturn
-        path: xud/xud.go
 formatters:
   enable:
     - gofumpt
